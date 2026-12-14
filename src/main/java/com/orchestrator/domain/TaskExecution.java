@@ -84,6 +84,9 @@ public class TaskExecution {
     @Column(name = "lease_expires_at")
     private Instant leaseExpiresAt;
 
+    @Column(name = "error_message", columnDefinition = "text")
+    private String errorMessage;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

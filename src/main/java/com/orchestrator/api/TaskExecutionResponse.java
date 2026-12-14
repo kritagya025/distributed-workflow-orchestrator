@@ -22,6 +22,7 @@ public record TaskExecutionResponse(
         String idempotencyKey,
         String workerId,
         Instant leaseExpiresAt,
+        String errorMessage,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -41,6 +42,7 @@ public record TaskExecutionResponse(
                 task.getIdempotencyKey(),
                 task.getWorkerId(),
                 task.getLeaseExpiresAt(),
+                task.getErrorMessage(),
                 task.getCreatedAt(),
                 task.getUpdatedAt()
         );

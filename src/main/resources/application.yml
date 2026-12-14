@@ -22,7 +22,20 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      timeout: 2s
+      timeout: 10s
+
+orchestrator:
+  worker:
+    enabled: ${WORKER_ENABLED:true}
+    id: ${WORKER_ID:}
+    poll-timeout-seconds: ${WORKER_POLL_TIMEOUT_SECONDS:5}
+    lease-duration-seconds: ${WORKER_LEASE_DURATION_SECONDS:30}
+    heartbeat-interval-seconds: ${WORKER_HEARTBEAT_INTERVAL_SECONDS:10}
+    concurrency: ${WORKER_CONCURRENCY:2}
+  sweeper:
+    enabled: ${SWEEPER_ENABLED:true}
+    interval-ms: ${SWEEPER_INTERVAL_MS:5000}
+    batch-size: ${SWEEPER_BATCH_SIZE:50}
 
 server:
   port: ${SERVER_PORT:8080}

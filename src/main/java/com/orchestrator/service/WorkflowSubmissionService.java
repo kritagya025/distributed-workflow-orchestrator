@@ -11,8 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -111,22 +109,11 @@ public class WorkflowSubmissionService {
         if (readyTaskIds.isEmpty()) {
             return;
         }
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    try {
-                        redisQueueService.enqueueReadyTasks(readyTaskIds);
-                    } catch (RuntimeException ex) {
-                        log.error("Failed to push {} READY task(s) to Redis after committing workflowRunId={}",
-                                readyTaskIds.size(), workflowRunId, ex);
-                        throw ex;
-                    }
-                }
-            });
-        } else {
-            redisQueueService.enqueueReadyTasks(readyTaskIds);
-        }
+        TransactionAfterCommitSupport.runAfterCommit(
+                () -> redisQueueService.enqueueReadyTasks(readyTaskIds),
+                ex -> log.error("Failed to push {} READY task(s) to Redis after committing workflowRunId={}",
+                        readyTaskIds.size(), workflowRunId, ex)
+        );
     }
 
     private Map<String, NormalizedTask> validateAndNormalizeDag(SubmitWorkflowCommand command) {
